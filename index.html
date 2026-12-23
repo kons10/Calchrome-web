@@ -149,7 +149,14 @@
     </div>
 
     <script type="module" src="./mwc.js"></script>
-    <script>
+    <script type="module">
+        import { create, all } from 'https://esm.sh/mathjs';
+
+        const math = create(all, {
+            number: 'BigNumber',
+            precision: 64
+        });
+
         // 計算機のロジック
         class Calculator {
             constructor() {
@@ -363,60 +370,57 @@
             }
             
             formatResultNumber(result) {
-                if (!Number.isFinite(result)) {
+                if (!result || !result.isFinite || !result.isFinite()) {
                     return 'Error';
                 }
-                if (result === 0) {
+                if (result.isZero()) {
                     return '0';
                 }
-                const absResult = Math.abs(result);
-                if (absResult >= 1e12 || absResult < 1e-9) {
-                    return result.toExponential(8).replace(/\.?0+e/, 'e');
-                }
-                return String(Number(result.toPrecision(12)));
+                return math.format(result, {
+                    precision: 12,
+                    lowerExp: -9,
+                    upperExp: 12
+                });
             }
             
             calculate() {
                 if (!this.operator || !this.previousValue) return;
                 
-                const prev = parseFloat(this.previousValue);
-                const current = parseFloat(this.currentValue);
-                if (Number.isNaN(prev) || Number.isNaN(current)) {
-                    this.currentValue = 'Error';
-                    this.previousValue = '';
-                    this.operator = null;
-                    this.shouldResetScreen = true;
-                    this.updateDisplay();
-                    return;
-                }
-                
-                let result;
-                switch (this.operator) {
-                    case '+':
-                        result = prev + current;
-                        break;
-                    case '-':
-                        result = prev - current;
-                        break;
-                    case '*':
-                        result = prev * current;
-                        break;
-                    case '/':
-                        if (current === 0) {
-                            this.currentValue = 'Error';
-                            this.previousValue = '';
-                            this.operator = null;
-                            this.shouldResetScreen = true;
-                            this.updateDisplay();
+                try {
+                    const prev = math.bignumber(this.previousValue);
+                    const current = math.bignumber(this.currentValue);
+                    let result;
+                    
+                    switch (this.operator) {
+                        case '+':
+                            result = math.add(prev, current);
+                            break;
+                        case '-':
+                            result = math.subtract(prev, current);
+                            break;
+                        case '*':
+                            result = math.multiply(prev, current);
+                            break;
+                        case '/':
+                            if (current.isZero()) {
+                                this.currentValue = 'Error';
+                                this.previousValue = '';
+                                this.operator = null;
+                                this.shouldResetScreen = true;
+                                this.updateDisplay();
+                                return;
+                            }
+                            result = math.divide(prev, current);
+                            break;
+                        default:
                             return;
-                        }
-                        result = prev / current;
-                        break;
-                    default:
-                        return;
+                    }
+                    
+                    this.currentValue = this.formatResultNumber(result);
+                } catch {
+                    this.currentValue = 'Error';
                 }
                 
-                this.currentValue = this.formatResultNumber(result);
                 this.previousValue = '';
                 this.operator = null;
                 this.shouldResetScreen = true;
@@ -425,9 +429,12 @@
             
             percent() {
                 if (this.currentValue === 'Error') return;
-                const value = parseFloat(this.currentValue);
-                if (Number.isNaN(value)) return;
-                this.currentValue = this.formatResultNumber(value / 100);
+                try {
+                    const value = math.bignumber(this.currentValue);
+                    this.currentValue = this.formatResultNumber(math.divide(value, math.bignumber(100)));
+                } catch {
+                    this.currentValue = 'Error';
+                }
                 this.updateDisplay();
             }
             
@@ -435,9 +442,6 @@
                 if (this.currentValue === 'Error' || this.currentValue === '0' || this.currentValue === '0.') {
                     return;
                 }
-                const value = parseFloat(this.currentValue);
-                if (Number.isNaN(value) || value === 0) return;
-                
                 if (this.currentValue.startsWith('-')) {
                     this.currentValue = this.currentValue.slice(1);
                 } else {
