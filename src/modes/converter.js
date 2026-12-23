@@ -1,7 +1,14 @@
 import { math, formatResultNumber, formatNumber } from '../core/math.js';
 import { t } from '../core/i18n.js';
+import { DEFAULT_CURRENCIES, getCrossRate, convertCurrencyValue } from '../core/currency.js';
 
 export const CONVERTER_CATEGORIES = {
+  currency: {
+    fromUnit: 'USD',
+    toUnit: 'JPY',
+    allowNegative: false,
+    units: DEFAULT_CURRENCIES
+  },
   volume: {
     fromUnit: 'L',
     toUnit: 'mL',
@@ -82,11 +89,32 @@ export class UnitConverter {
     this.value = '1';
     this.fromUnit = 'GB';
     this.toUnit = 'GiB';
+    this.fxData = null;
+    this.fxLoading = false;
+    this.fxError = false;
     this.setCategory(categoryKey);
   }
 
   getCategoryMeta() {
     return CONVERTER_CATEGORIES[this.category] || CONVERTER_CATEGORIES.data;
+  }
+
+  setCurrencyState({ data = null, loading = false, error = false } = {}) {
+    if (data !== null) this.fxData = data;
+    this.fxLoading = loading;
+    this.fxError = error;
+  }
+
+  getAvailableUnits() {
+    const meta = this.getCategoryMeta();
+    if (this.category === 'currency' && this.fxData && this.fxData.rates) {
+      const preferred = DEFAULT_CURRENCIES.filter((code) => code in this.fxData.rates);
+      const extras = Object.keys(this.fxData.rates)
+        .filter((code) => !preferred.includes(code))
+        .sort();
+      return [...preferred, ...extras];
+    }
+    return meta.units;
   }
 
   setCategory(categoryKey) {
@@ -144,6 +172,31 @@ export class UnitConverter {
 
   getState(lang = 'ja') {
     const fromFormatted = formatNumber(this.value);
+
+    if (this.category === 'currency') {
+      if (this.fxLoading && !this.fxData) {
+        return { fromFormatted, toFormatted: '…', hint: t('fxLoading', lang) };
+      }
+      if (!this.fxData) {
+        return { fromFormatted, toFormatted: '—', hint: t('fxError', lang) };
+      }
+      try {
+        const result = convertCurrencyValue(this.value, this.fromUnit, this.toUnit, this.fxData);
+        const unitRate = getCrossRate(this.fromUnit, this.toUnit, this.fxData);
+        if (!result || !unitRate) {
+          return { fromFormatted, toFormatted: '—', hint: t('fxError', lang) };
+        }
+        const toFormatted = formatNumber(formatResultNumber(result));
+        const rateStr = formatNumber(formatResultNumber(unitRate));
+        const datePart = this.fxData.date ? ` · ${this.fxData.date}` : '';
+        const stalePart = this.fxData.stale ? ` ${t('fxStale', lang)}` : '';
+        const hint = `1 ${this.fromUnit} = ${rateStr} ${this.toUnit}${datePart} · Frankfurter v2${stalePart}`;
+        return { fromFormatted, toFormatted, hint };
+      } catch {
+        return { fromFormatted, toFormatted: 'Error', hint: '' };
+      }
+    }
+
     try {
       const val = math.bignumber(this.value);
       const converted = math.unit(val, this.fromUnit).toNumber(this.toUnit);

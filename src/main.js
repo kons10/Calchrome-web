@@ -1,6 +1,7 @@
 import { math, formatResultNumber } from './core/math.js';
 import { STORAGE_KEYS, loadArray, saveArray } from './core/storage.js';
 import { resolveLang, t, getUnitLabel } from './core/i18n.js';
+import { fetchFrankfurterRates } from './core/currency.js';
 import { StandardCalculator } from './modes/standard.js';
 import { CONVERTER_CATEGORIES, UnitConverter } from './modes/converter.js';
 import { SettingsView } from './modes/settings.js';
@@ -78,6 +79,21 @@ class CalculatorApp {
     return Object.prototype.hasOwnProperty.call(CONVERTER_CATEGORIES, mode);
   }
 
+  async ensureCurrencyRates(force = false) {
+    this.converter.setCurrencyState({ loading: true, error: false });
+    this.updateConverter();
+    try {
+      const data = await fetchFrankfurterRates({ base: 'USD', force });
+      this.converter.setCurrencyState({ data, loading: false, error: false });
+      if (this.mode === 'currency') {
+        this.populateConverterUnits();
+      }
+    } catch {
+      this.converter.setCurrencyState({ loading: false, error: true });
+    }
+    this.updateConverter();
+  }
+
   applyLanguage() {
     document.documentElement.lang = this.lang;
     document.title = t('appTitle', this.lang);
@@ -110,9 +126,10 @@ class CalculatorApp {
 
   populateConverterUnits() {
     const meta = this.converter.getCategoryMeta();
+    const units = this.converter.getAvailableUnits();
     const fill = (selectEl, selectedValue) => {
       selectEl.innerHTML = '';
-      for (const unitValue of meta.units) {
+      for (const unitValue of units) {
         const option = document.createElement('md-select-option');
         option.value = unitValue;
         if (unitValue === selectedValue) {
@@ -262,6 +279,9 @@ class CalculatorApp {
     if (this.isConverterMode(this.mode)) {
       this.converter.setCategory(this.mode);
       this.populateConverterUnits();
+      if (this.mode === 'currency') {
+        this.ensureCurrencyRates();
+      }
     }
     this.modeTitle.textContent = t(`mode_${this.mode}`, this.lang);
 
