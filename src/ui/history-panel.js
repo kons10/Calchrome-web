@@ -1,10 +1,12 @@
 import { formatNumber } from '../core/math.js';
+import { t } from '../core/i18n.js';
 
 export function renderPanel({
   container,
   activeTab,
   history,
   memory,
+  lang = 'ja',
   onSelectHistory,
   onSelectMemory,
   onDeleteMemory
@@ -13,7 +15,10 @@ export function renderPanel({
 
   if (activeTab === 'history') {
     if (history.length === 0) {
-      container.innerHTML = '<div class="panel-empty">まだ履歴がありません。</div>';
+      const empty = document.createElement('div');
+      empty.className = 'panel-empty';
+      empty.textContent = t('historyEmpty', lang);
+      container.appendChild(empty);
       return;
     }
     history.forEach((entry) => {
@@ -36,7 +41,10 @@ export function renderPanel({
   }
 
   if (memory.length === 0) {
-    container.innerHTML = '<div class="panel-empty">メモリには何も保存されていません。</div>';
+    const empty = document.createElement('div');
+    empty.className = 'panel-empty';
+    empty.textContent = t('memoryEmpty', lang);
+    container.appendChild(empty);
     return;
   }
   memory.forEach((value, idx) => {

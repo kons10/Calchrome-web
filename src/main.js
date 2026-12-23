@@ -1,5 +1,6 @@
 import { math, formatResultNumber } from './core/math.js';
 import { STORAGE_KEYS, loadArray, saveArray } from './core/storage.js';
+import { resolveLang, t, getUnitLabel } from './core/i18n.js';
 import { StandardCalculator } from './modes/standard.js';
 import { CONVERTER_CATEGORIES, UnitConverter } from './modes/converter.js';
 import { SettingsView } from './modes/settings.js';
@@ -24,6 +25,7 @@ class CalculatorApp {
     this.mode = 'standard';
     this.lastMode = 'standard';
     this.activePanelTab = 'history';
+    this.lang = resolveLang();
     this.history = loadArray(STORAGE_KEYS.history);
     this.memory = loadArray(STORAGE_KEYS.memory);
     this.parentOrigin = resolveParentOrigin();
@@ -59,33 +61,66 @@ class CalculatorApp {
       onHistoryPush: (expression, result) => this.pushHistory(expression, result)
     });
     this.converter = new UnitConverter('data');
-    this.settings = new SettingsView();
+    this.settings = new SettingsView({
+      onLangChange: (resolvedLang) => {
+        this.lang = resolvedLang;
+        this.applyLanguage();
+      }
+    });
 
     this.bindEvents();
-    this.populateConverterUnits();
+    this.applyLanguage();
     this.updateDisplay(this.calc.getDisplayState());
     this.updateMemoryButtons();
-    this.refreshPanel();
-    this.updateConverter();
   }
 
   isConverterMode(mode = this.mode) {
     return Object.prototype.hasOwnProperty.call(CONVERTER_CATEGORIES, mode);
   }
 
+  applyLanguage() {
+    document.documentElement.lang = this.lang;
+    document.title = t('appTitle', this.lang);
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key) {
+        el.textContent = t(key, this.lang);
+      }
+    });
+
+    this.convFromUnit.label = t('convFromLabel', this.lang);
+    this.convToUnit.label = t('convToLabel', this.lang);
+    this.historyToggle.setAttribute('aria-label', t('ariaHistory', this.lang));
+    this.convSwap.setAttribute('aria-label', t('ariaSwap', this.lang));
+    this.panelClear.setAttribute('aria-label', t('ariaClear', this.lang));
+
+    if (this.mode === 'settings') {
+      this.menuToggle.setAttribute('aria-label', t('ariaBack', this.lang));
+    } else {
+      const isOpen = this.drawer.hasAttribute('open');
+      this.menuToggle.setAttribute('aria-label', t(isOpen ? 'ariaMenuClose' : 'ariaMenuOpen', this.lang));
+    }
+
+    this.modeTitle.textContent = t(`mode_${this.mode}`, this.lang);
+    this.populateConverterUnits();
+    this.refreshPanel();
+    this.updateConverter();
+  }
+
   populateConverterUnits() {
     const meta = this.converter.getCategoryMeta();
     const fill = (selectEl, selectedValue) => {
       selectEl.innerHTML = '';
-      for (const unit of meta.units) {
+      for (const unitValue of meta.units) {
         const option = document.createElement('md-select-option');
-        option.value = unit.value;
-        if (unit.value === selectedValue) {
+        option.value = unitValue;
+        if (unitValue === selectedValue) {
           option.setAttribute('selected', '');
         }
         const headline = document.createElement('div');
         headline.setAttribute('slot', 'headline');
-        headline.textContent = unit.label;
+        headline.textContent = getUnitLabel(unitValue, this.lang);
         option.appendChild(headline);
         selectEl.appendChild(option);
       }
@@ -208,7 +243,7 @@ class CalculatorApp {
     if (this.mode === 'settings') return;
     const icon = this.menuToggle.querySelector('md-icon');
     if (icon) icon.textContent = isOpen ? 'menu_open' : 'menu';
-    this.menuToggle.setAttribute('aria-label', isOpen ? 'メニューを閉じる' : 'メニューを開く');
+    this.menuToggle.setAttribute('aria-label', t(isOpen ? 'ariaMenuClose' : 'ariaMenuOpen', this.lang));
   }
 
   setPanelOpen(isOpen) {
@@ -227,12 +262,8 @@ class CalculatorApp {
     if (this.isConverterMode(this.mode)) {
       this.converter.setCategory(this.mode);
       this.populateConverterUnits();
-      this.modeTitle.textContent = this.converter.getCategoryMeta().title;
-    } else if (this.mode === 'settings') {
-      this.modeTitle.textContent = '設定';
-    } else {
-      this.modeTitle.textContent = '標準';
     }
+    this.modeTitle.textContent = t(`mode_${this.mode}`, this.lang);
 
     const convActive = this.isConverterMode(this.mode);
     document.getElementById('view-standard').classList.toggle('active', this.mode === 'standard');
@@ -245,10 +276,10 @@ class CalculatorApp {
     const icon = this.menuToggle.querySelector('md-icon');
     if (this.mode === 'settings') {
       if (icon) icon.textContent = 'arrow_back';
-      this.menuToggle.setAttribute('aria-label', '戻る');
+      this.menuToggle.setAttribute('aria-label', t('ariaBack', this.lang));
     } else {
       if (icon) icon.textContent = 'menu';
-      this.menuToggle.setAttribute('aria-label', 'メニューを開く');
+      this.menuToggle.setAttribute('aria-label', t('ariaMenuOpen', this.lang));
     }
 
     this.drawerItems.forEach((el) => {
@@ -404,6 +435,7 @@ class CalculatorApp {
       activeTab: this.activePanelTab,
       history: this.history,
       memory: this.memory,
+      lang: this.lang,
       onSelectHistory: (entry) => {
         this.calc.restore(entry.result, entry.expression);
         this.setPanelOpen(false);
@@ -436,7 +468,7 @@ class CalculatorApp {
   }
 
   updateConverter() {
-    const state = this.converter.getState();
+    const state = this.converter.getState(this.lang);
     this.convFromEl.textContent = state.fromFormatted;
     this.convToEl.textContent = state.toFormatted;
     this.convHint.textContent = state.hint;

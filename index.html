@@ -11,6 +11,10 @@
       if (t === 'light' || t === 'dark') {
         document.documentElement.setAttribute('data-theme', t);
       }
+      const l = localStorage.getItem('calchrome_lang_v1');
+      if (l === 'en' || l === 'ja' || l === 'zh-CN' || l === 'zh-TW' || l === 'ko') {
+        document.documentElement.lang = l;
+      }
     } catch {}
   </script>
 
@@ -54,62 +58,62 @@
       <aside class="drawer-panel" aria-label="ナビゲーション">
         <div class="drawer-scroll">
           <md-list aria-label="電卓のモード一覧" role="menubar">
-            <div class="drawer-section-title">計算機</div>
+            <div class="drawer-section-title" data-i18n="drawerCalculator">計算機</div>
             <md-list-item type="button" role="menuitem" data-mode="standard" selected>
               <md-icon slot="start">calculate</md-icon>
-              標準
+              <span data-i18n="mode_standard">標準</span>
             </md-list-item>
 
             <md-divider role="separator"></md-divider>
 
-            <div class="drawer-section-title">コンバーター</div>
+            <div class="drawer-section-title" data-i18n="drawerConverter">コンバーター</div>
             <md-list-item type="button" role="menuitem" data-mode="volume">
               <md-icon slot="start">deployed_code</md-icon>
-              ボリューム
+              <span data-i18n="mode_volume">ボリューム</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="length">
               <md-icon slot="start">straighten</md-icon>
-              長さ
+              <span data-i18n="mode_length">長さ</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="mass">
               <md-icon slot="start">weight</md-icon>
-              重量と質量
+              <span data-i18n="mode_mass">重量と質量</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="temperature">
               <md-icon slot="start">device_thermostat</md-icon>
-              温度
+              <span data-i18n="mode_temperature">温度</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="energy">
               <md-icon slot="start">local_fire_department</md-icon>
-              エネルギー
+              <span data-i18n="mode_energy">エネルギー</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="area">
               <md-icon slot="start">grid_on</md-icon>
-              面積
+              <span data-i18n="mode_area">面積</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="speed">
               <md-icon slot="start">directions_run</md-icon>
-              速度
+              <span data-i18n="mode_speed">速度</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="time">
               <md-icon slot="start">schedule</md-icon>
-              時間
+              <span data-i18n="mode_time">時間</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="power">
               <md-icon slot="start">bolt</md-icon>
-              電力/動力
+              <span data-i18n="mode_power">電力/動力</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="data">
               <md-icon slot="start">hard_drive</md-icon>
-              データ
+              <span data-i18n="mode_data">データ</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="pressure">
               <md-icon slot="start">speed</md-icon>
-              圧力
+              <span data-i18n="mode_pressure">圧力</span>
             </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="angle">
               <md-icon slot="start">architecture</md-icon>
-              角度
+              <span data-i18n="mode_angle">角度</span>
             </md-list-item>
           </md-list>
         </div>
@@ -119,7 +123,7 @@
           <md-list aria-label="設定" role="menubar">
             <md-list-item type="button" role="menuitem" data-mode="settings">
               <md-icon slot="start">settings</md-icon>
-              設定
+              <span data-i18n="mode_settings">設定</span>
             </md-list-item>
           </md-list>
         </div>
@@ -146,35 +150,35 @@
           </div>
 
           <div class="keypad">
-            <md-filled-tonal-button data-action="percent" aria-label="パーセント">%</md-filled-tonal-button>
-            <md-filled-tonal-button data-action="ce" aria-label="入力値を消去">CE</md-filled-tonal-button>
-            <md-filled-tonal-button data-action="clear" aria-label="すべて消去">C</md-filled-tonal-button>
-            <md-filled-tonal-button data-action="backspace" aria-label="1文字削除">⌫</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="percent" aria-label="%">%</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="ce" aria-label="CE">CE</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="clear" aria-label="C">C</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="backspace" aria-label="⌫">⌫</md-filled-tonal-button>
 
-            <md-filled-tonal-button data-action="reciprocal" aria-label="逆数">1/x</md-filled-tonal-button>
-            <md-filled-tonal-button data-action="square" aria-label="二乗">x²</md-filled-tonal-button>
-            <md-filled-tonal-button data-action="sqrt" aria-label="平方根">²√x</md-filled-tonal-button>
-            <md-filled-tonal-button data-action="operator" data-value="/" aria-label="割る">÷</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="reciprocal" aria-label="1/x">1/x</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="square" aria-label="x²">x²</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="sqrt" aria-label="²√x">²√x</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="operator" data-value="/" aria-label="÷">÷</md-filled-tonal-button>
 
             <md-outlined-button class="num-btn" data-value="7">7</md-outlined-button>
             <md-outlined-button class="num-btn" data-value="8">8</md-outlined-button>
             <md-outlined-button class="num-btn" data-value="9">9</md-outlined-button>
-            <md-filled-tonal-button data-action="operator" data-value="*" aria-label="掛ける">×</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="operator" data-value="*" aria-label="×">×</md-filled-tonal-button>
 
             <md-outlined-button class="num-btn" data-value="4">4</md-outlined-button>
             <md-outlined-button class="num-btn" data-value="5">5</md-outlined-button>
             <md-outlined-button class="num-btn" data-value="6">6</md-outlined-button>
-            <md-filled-tonal-button data-action="operator" data-value="-" aria-label="引く">−</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="operator" data-value="-" aria-label="−">−</md-filled-tonal-button>
 
             <md-outlined-button class="num-btn" data-value="1">1</md-outlined-button>
             <md-outlined-button class="num-btn" data-value="2">2</md-outlined-button>
             <md-outlined-button class="num-btn" data-value="3">3</md-outlined-button>
-            <md-filled-tonal-button data-action="operator" data-value="+" aria-label="足す">+</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="operator" data-value="+" aria-label="+">+</md-filled-tonal-button>
 
-            <md-outlined-button class="num-btn" data-action="negate" aria-label="符号反転">+/−</md-outlined-button>
+            <md-outlined-button class="num-btn" data-action="negate" aria-label="+/−">+/−</md-outlined-button>
             <md-outlined-button class="num-btn" data-value="0">0</md-outlined-button>
-            <md-outlined-button class="num-btn" data-action="decimal" aria-label="小数点">.</md-outlined-button>
-            <md-filled-button data-action="equals" aria-label="イコール">=</md-filled-button>
+            <md-outlined-button class="num-btn" data-action="decimal" aria-label=".">.</md-outlined-button>
+            <md-filled-button data-action="equals" aria-label="=">=</md-filled-button>
           </div>
         </section>
 
@@ -202,8 +206,8 @@
 
           <div class="converter-keypad">
             <div></div>
-            <md-filled-tonal-button data-conv-action="ce" aria-label="消去">CE</md-filled-tonal-button>
-            <md-filled-tonal-button data-conv-action="backspace" aria-label="1文字削除">⌫</md-filled-tonal-button>
+            <md-filled-tonal-button data-conv-action="ce" aria-label="CE">CE</md-filled-tonal-button>
+            <md-filled-tonal-button data-conv-action="backspace" aria-label="⌫">⌫</md-filled-tonal-button>
 
             <md-outlined-button class="num-btn" data-conv-value="7">7</md-outlined-button>
             <md-outlined-button class="num-btn" data-conv-value="8">8</md-outlined-button>
@@ -217,53 +221,90 @@
             <md-outlined-button class="num-btn" data-conv-value="2">2</md-outlined-button>
             <md-outlined-button class="num-btn" data-conv-value="3">3</md-outlined-button>
 
-            <md-outlined-button class="num-btn" id="conv-negate" data-conv-action="negate" aria-label="符号反転" disabled>+/−</md-outlined-button>
+            <md-outlined-button class="num-btn" id="conv-negate" data-conv-action="negate" aria-label="+/−" disabled>+/−</md-outlined-button>
             <md-outlined-button class="num-btn" data-conv-value="0">0</md-outlined-button>
-            <md-outlined-button class="num-btn" data-conv-action="decimal" aria-label="小数点">.</md-outlined-button>
+            <md-outlined-button class="num-btn" data-conv-action="decimal" aria-label=".">.</md-outlined-button>
           </div>
         </section>
 
         <!-- 設定画面 -->
         <section class="mode-view settings-view" id="view-settings" aria-label="設定">
           <div class="settings-content">
-            <h2 class="settings-section-title">外観</h2>
+            <h2 class="settings-section-title" data-i18n="settingsAppearance">外観</h2>
             <details class="settings-card" open>
               <summary class="settings-card-summary">
                 <md-icon>palette</md-icon>
                 <div class="settings-card-text">
-                  <span class="settings-card-title">アプリ テーマ</span>
-                  <span class="settings-card-desc">表示するアプリ テーマを選択します</span>
+                  <span class="settings-card-title" data-i18n="settingsThemeTitle">アプリ テーマ</span>
+                  <span class="settings-card-desc" data-i18n="settingsThemeDesc">表示するアプリ テーマを選択します</span>
                 </div>
                 <md-icon class="settings-chevron">expand_more</md-icon>
               </summary>
               <div class="settings-card-body" role="radiogroup" aria-label="アプリ テーマ">
                 <label class="theme-option">
                   <md-radio name="app-theme" value="light"></md-radio>
-                  <span>ライト</span>
+                  <span data-i18n="themeLight">ライト</span>
                 </label>
                 <label class="theme-option">
                   <md-radio name="app-theme" value="dark"></md-radio>
-                  <span>ダーク</span>
+                  <span data-i18n="themeDark">ダーク</span>
                 </label>
                 <label class="theme-option">
                   <md-radio name="app-theme" value="system"></md-radio>
-                  <span>システム設定を使用する</span>
+                  <span data-i18n="themeSystem">システム設定を使用する</span>
                 </label>
               </div>
             </details>
 
-            <h2 class="settings-section-title">バージョン情報</h2>
+            <details class="settings-card" open>
+              <summary class="settings-card-summary">
+                <md-icon>language</md-icon>
+                <div class="settings-card-text">
+                  <span class="settings-card-title" data-i18n="settingsLangTitle">言語</span>
+                  <span class="settings-card-desc" data-i18n="settingsLangDesc">表示する言語を選択します</span>
+                </div>
+                <md-icon class="settings-chevron">expand_more</md-icon>
+              </summary>
+              <div class="settings-card-body" role="radiogroup" aria-label="Language">
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="system"></md-radio>
+                  <span data-i18n="langSystem">システム設定を使用する</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="en"></md-radio>
+                  <span>English</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="ja"></md-radio>
+                  <span>日本語</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="zh-CN"></md-radio>
+                  <span>简体中文</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="zh-TW"></md-radio>
+                  <span>繁體中文</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="ko"></md-radio>
+                  <span>한국어</span>
+                </label>
+              </div>
+            </details>
+
+            <h2 class="settings-section-title" data-i18n="settingsAbout">バージョン情報</h2>
             <details class="settings-card" open>
               <summary class="settings-card-summary">
                 <md-icon>calculate</md-icon>
                 <div class="settings-card-text">
-                  <span class="settings-card-title">電卓 (Calchrome-web)</span>
-                  <span class="settings-card-desc">mathjs (BigNumber, 精度 64) · ES モジュール構成</span>
+                  <span class="settings-card-title" data-i18n="settingsAppName">電卓 (Calchrome-web)</span>
+                  <span class="settings-card-desc" data-i18n="settingsAppDesc">mathjs (BigNumber, 精度 64) · ES モジュール構成</span>
                 </div>
                 <md-icon class="settings-chevron">expand_more</md-icon>
               </summary>
               <div class="settings-card-body">
-                <a class="settings-link" href="https://github.com/kons10/Calchrome-web" target="_blank" rel="noopener noreferrer">
+                <a class="settings-link" href="https://github.com/kons10/Calchrome-web" target="_blank" rel="noopener noreferrer" data-i18n="settingsGithubLink">
                   GitHub でプロジェクトを見る
                 </a>
               </div>
@@ -276,8 +317,8 @@
       <div class="panel-backdrop" id="panel-backdrop"></div>
       <aside class="side-panel" id="side-panel" aria-label="履歴とメモリ">
         <md-tabs id="panel-tabs">
-          <md-primary-tab id="tab-history" active>履歴</md-primary-tab>
-          <md-primary-tab id="tab-memory">メモリ</md-primary-tab>
+          <md-primary-tab id="tab-history" active data-i18n="tabHistory">履歴</md-primary-tab>
+          <md-primary-tab id="tab-memory" data-i18n="tabMemory">メモリ</md-primary-tab>
         </md-tabs>
         <div class="panel-body" id="panel-body">
           <div class="panel-empty">まだ履歴がありません。</div>

@@ -1,7 +1,8 @@
 export const STORAGE_KEYS = {
   history: 'calchrome_history_v1',
   memory: 'calchrome_memory_v1',
-  theme: 'calchrome_theme_v1'
+  theme: 'calchrome_theme_v1',
+  lang: 'calchrome_lang_v1'
 };
 
 export function loadArray(key) {
