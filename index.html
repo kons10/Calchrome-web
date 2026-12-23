@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>電卓</title>
 
+  <script>
+    try {
+      const t = localStorage.getItem('calchrome_theme_v1');
+      if (t === 'light' || t === 'dark') {
+        document.documentElement.setAttribute('data-theme', t);
+      }
+    } catch {}
+  </script>
+
   <!-- Material Symbols & Google Fonts -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
@@ -43,21 +52,33 @@
     <nav-drawer id="drawer">
       <div class="drawer-backdrop" id="drawer-backdrop"></div>
       <aside class="drawer-panel" aria-label="ナビゲーション">
-        <md-list aria-label="電卓のモード一覧" role="menubar">
-          <div class="drawer-section-title">計算機</div>
-          <md-list-item type="button" role="menuitem" data-mode="standard" selected>
-            <md-icon slot="start">calculate</md-icon>
-            標準
-          </md-list-item>
+        <div class="drawer-scroll">
+          <md-list aria-label="電卓のモード一覧" role="menubar">
+            <div class="drawer-section-title">計算機</div>
+            <md-list-item type="button" role="menuitem" data-mode="standard" selected>
+              <md-icon slot="start">calculate</md-icon>
+              標準
+            </md-list-item>
 
+            <md-divider role="separator"></md-divider>
+
+            <div class="drawer-section-title">コンバーター</div>
+            <md-list-item type="button" role="menuitem" data-mode="data">
+              <md-icon slot="start">hard_drive</md-icon>
+              データ
+            </md-list-item>
+          </md-list>
+        </div>
+
+        <div class="drawer-footer">
           <md-divider role="separator"></md-divider>
-
-          <div class="drawer-section-title">コンバーター</div>
-          <md-list-item type="button" role="menuitem" data-mode="data">
-            <md-icon slot="start">hard_drive</md-icon>
-            データ
-          </md-list-item>
-        </md-list>
+          <md-list aria-label="設定" role="menubar">
+            <md-list-item type="button" role="menuitem" data-mode="settings">
+              <md-icon slot="start">settings</md-icon>
+              設定
+            </md-list-item>
+          </md-list>
+        </div>
       </aside>
     </nav-drawer>
 
@@ -183,6 +204,54 @@
             <div></div>
             <md-outlined-button class="num-btn" data-conv-value="0">0</md-outlined-button>
             <md-outlined-button class="num-btn" data-conv-action="decimal" aria-label="小数点">.</md-outlined-button>
+          </div>
+        </section>
+
+        <!-- 設定画面 -->
+        <section class="mode-view settings-view" id="view-settings" aria-label="設定">
+          <div class="settings-content">
+            <h2 class="settings-section-title">外観</h2>
+            <details class="settings-card" open>
+              <summary class="settings-card-summary">
+                <md-icon>palette</md-icon>
+                <div class="settings-card-text">
+                  <span class="settings-card-title">アプリ テーマ</span>
+                  <span class="settings-card-desc">表示するアプリ テーマを選択します</span>
+                </div>
+                <md-icon class="settings-chevron">expand_more</md-icon>
+              </summary>
+              <div class="settings-card-body" role="radiogroup" aria-label="アプリ テーマ">
+                <label class="theme-option">
+                  <md-radio name="app-theme" value="light"></md-radio>
+                  <span>ライト</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-theme" value="dark"></md-radio>
+                  <span>ダーク</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-theme" value="system"></md-radio>
+                  <span>システム設定を使用する</span>
+                </label>
+              </div>
+            </details>
+
+            <h2 class="settings-section-title">バージョン情報</h2>
+            <details class="settings-card" open>
+              <summary class="settings-card-summary">
+                <md-icon>calculate</md-icon>
+                <div class="settings-card-text">
+                  <span class="settings-card-title">電卓 (Calchrome-web)</span>
+                  <span class="settings-card-desc">mathjs (BigNumber, 精度 64) · ES モジュール構成</span>
+                </div>
+                <md-icon class="settings-chevron">expand_more</md-icon>
+              </summary>
+              <div class="settings-card-body">
+                <a class="settings-link" href="https://github.com/kons10/Calchrome-web" target="_blank" rel="noopener noreferrer">
+                  GitHub でプロジェクトを見る
+                </a>
+              </div>
+            </details>
           </div>
         </section>
       </main>

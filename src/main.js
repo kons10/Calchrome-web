@@ -2,6 +2,7 @@ import { math, formatResultNumber } from './core/math.js';
 import { STORAGE_KEYS, loadArray, saveArray } from './core/storage.js';
 import { StandardCalculator } from './modes/standard.js';
 import { DataConverter } from './modes/converter.js';
+import { SettingsView } from './modes/settings.js';
 import { renderPanel } from './ui/history-panel.js';
 
 function resolveParentOrigin() {
@@ -21,6 +22,7 @@ function resolveParentOrigin() {
 class CalculatorApp {
   constructor() {
     this.mode = 'standard';
+    this.lastMode = 'standard';
     this.activePanelTab = 'history';
     this.history = loadArray(STORAGE_KEYS.history);
     this.memory = loadArray(STORAGE_KEYS.memory);
@@ -56,6 +58,7 @@ class CalculatorApp {
       onHistoryPush: (expression, result) => this.pushHistory(expression, result)
     });
     this.converter = new DataConverter({ fromUnit: 'GB', toUnit: 'GiB' });
+    this.settings = new SettingsView();
 
     this.bindEvents();
     this.updateDisplay(this.calc.getDisplayState());
@@ -66,6 +69,10 @@ class CalculatorApp {
 
   bindEvents() {
     this.menuToggle.addEventListener('click', () => {
+      if (this.mode === 'settings') {
+        this.switchMode(this.lastMode);
+        return;
+      }
       this.setDrawerOpen(!this.drawer.hasAttribute('open'));
     });
     this.drawerBackdrop.addEventListener('click', () => this.setDrawerOpen(false));
@@ -166,8 +173,10 @@ class CalculatorApp {
     } else {
       this.drawer.removeAttribute('open');
     }
+    if (this.mode === 'settings') return;
     const icon = this.menuToggle.querySelector('md-icon');
     if (icon) icon.textContent = isOpen ? 'menu_open' : 'menu';
+    this.menuToggle.setAttribute('aria-label', isOpen ? 'メニューを閉じる' : 'メニューを開く');
   }
 
   setPanelOpen(isOpen) {
@@ -176,13 +185,34 @@ class CalculatorApp {
   }
 
   switchMode(mode) {
-    this.mode = mode === 'data' ? 'data' : 'standard';
-    this.modeTitle.textContent = this.mode === 'data' ? 'データ' : '標準';
+    const nextMode = mode === 'data' || mode === 'settings' ? mode : 'standard';
+    if (nextMode === 'settings' && this.mode !== 'settings') {
+      this.lastMode = this.mode;
+    }
+    this.mode = nextMode;
+
+    const titles = {
+      standard: '標準',
+      data: 'データ',
+      settings: '設定'
+    };
+    this.modeTitle.textContent = titles[this.mode];
 
     document.getElementById('view-standard').classList.toggle('active', this.mode === 'standard');
     document.getElementById('view-data').classList.toggle('active', this.mode === 'data');
+    document.getElementById('view-settings').classList.toggle('active', this.mode === 'settings');
     this.workspace.classList.toggle('converter-active', this.mode === 'data');
-    this.historyToggle.style.visibility = this.mode === 'data' ? 'hidden' : 'visible';
+    this.workspace.classList.toggle('settings-active', this.mode === 'settings');
+    this.historyToggle.style.visibility = this.mode === 'standard' ? 'visible' : 'hidden';
+
+    const icon = this.menuToggle.querySelector('md-icon');
+    if (this.mode === 'settings') {
+      if (icon) icon.textContent = 'arrow_back';
+      this.menuToggle.setAttribute('aria-label', '戻る');
+    } else {
+      if (icon) icon.textContent = 'menu';
+      this.menuToggle.setAttribute('aria-label', 'メニューを開く');
+    }
 
     this.drawerItems.forEach((el) => {
       if (el.getAttribute('data-mode') === this.mode) {
@@ -209,6 +239,10 @@ class CalculatorApp {
         this.setPanelOpen(false);
         return;
       }
+      if (this.mode === 'settings') {
+        this.switchMode(this.lastMode);
+        return;
+      }
       if (!e.repeat) {
         if (this.mode === 'data') {
           this.converter.handleAction('ce');
@@ -217,6 +251,10 @@ class CalculatorApp {
           this.calc.clear();
         }
       }
+      return;
+    }
+
+    if (this.mode === 'settings') {
       return;
     }
 
@@ -371,7 +409,8 @@ async function bootCalculator() {
       window.customElements.whenDefined('md-icon-button'),
       window.customElements.whenDefined('md-list-item'),
       window.customElements.whenDefined('md-outlined-button'),
-      window.customElements.whenDefined('md-outlined-select')
+      window.customElements.whenDefined('md-outlined-select'),
+      window.customElements.whenDefined('md-radio')
     ]);
   }
   new CalculatorApp();

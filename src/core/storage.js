@@ -1,6 +1,7 @@
 export const STORAGE_KEYS = {
   history: 'calchrome_history_v1',
-  memory: 'calchrome_memory_v1'
+  memory: 'calchrome_memory_v1',
+  theme: 'calchrome_theme_v1'
 };
 
 export function loadArray(key) {
@@ -15,6 +16,23 @@ export function loadArray(key) {
 export function saveArray(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // 保存できない環境では無視
+  }
+}
+
+export function loadString(key, fallback = '') {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : value;
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveString(key, value) {
+  try {
+    localStorage.setItem(key, value);
   } catch {
     // 保存できない環境では無視
   }
