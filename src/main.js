@@ -1,7 +1,7 @@
 import { math, formatResultNumber } from './core/math.js';
 import { STORAGE_KEYS, loadArray, saveArray } from './core/storage.js';
 import { StandardCalculator } from './modes/standard.js';
-import { DataConverter } from './modes/converter.js';
+import { CONVERTER_CATEGORIES, UnitConverter } from './modes/converter.js';
 import { SettingsView } from './modes/settings.js';
 import { renderPanel } from './ui/history-panel.js';
 
@@ -52,19 +52,51 @@ class CalculatorApp {
     this.convToUnit = document.getElementById('conv-to-unit');
     this.convHint = document.getElementById('conv-hint');
     this.convSwap = document.getElementById('conv-swap');
+    this.convNegate = document.getElementById('conv-negate');
 
     this.calc = new StandardCalculator({
       onChange: (state) => this.updateDisplay(state),
       onHistoryPush: (expression, result) => this.pushHistory(expression, result)
     });
-    this.converter = new DataConverter({ fromUnit: 'GB', toUnit: 'GiB' });
+    this.converter = new UnitConverter('data');
     this.settings = new SettingsView();
 
     this.bindEvents();
+    this.populateConverterUnits();
     this.updateDisplay(this.calc.getDisplayState());
     this.updateMemoryButtons();
     this.refreshPanel();
     this.updateConverter();
+  }
+
+  isConverterMode(mode = this.mode) {
+    return Object.prototype.hasOwnProperty.call(CONVERTER_CATEGORIES, mode);
+  }
+
+  populateConverterUnits() {
+    const meta = this.converter.getCategoryMeta();
+    const fill = (selectEl, selectedValue) => {
+      selectEl.innerHTML = '';
+      for (const unit of meta.units) {
+        const option = document.createElement('md-select-option');
+        option.value = unit.value;
+        if (unit.value === selectedValue) {
+          option.setAttribute('selected', '');
+        }
+        const headline = document.createElement('div');
+        headline.setAttribute('slot', 'headline');
+        headline.textContent = unit.label;
+        option.appendChild(headline);
+        selectEl.appendChild(option);
+      }
+      selectEl.value = selectedValue;
+    };
+
+    fill(this.convFromUnit, this.converter.fromUnit);
+    fill(this.convToUnit, this.converter.toUnit);
+    if (this.convNegate) {
+      this.convNegate.disabled = !meta.allowNegative;
+    }
   }
 
   bindEvents() {
@@ -128,7 +160,7 @@ class CalculatorApp {
       });
     });
 
-    document.querySelectorAll('#view-data [data-conv-action], #view-data [data-conv-value]').forEach((button) => {
+    document.querySelectorAll('#view-converter [data-conv-action], #view-converter [data-conv-value]').forEach((button) => {
       button.addEventListener('click', (e) => {
         e.preventDefault();
         const action = button.getAttribute('data-conv-action');
@@ -143,11 +175,11 @@ class CalculatorApp {
     });
 
     this.convFromUnit.addEventListener('change', () => {
-      this.converter.setUnits(this.convFromUnit.value || 'GB', this.converter.toUnit);
+      this.converter.setUnits(this.convFromUnit.value || this.converter.fromUnit, this.converter.toUnit);
       this.updateConverter();
     });
     this.convToUnit.addEventListener('change', () => {
-      this.converter.setUnits(this.converter.fromUnit, this.convToUnit.value || 'GiB');
+      this.converter.setUnits(this.converter.fromUnit, this.convToUnit.value || this.converter.toUnit);
       this.updateConverter();
     });
     this.convSwap.addEventListener('click', () => {
@@ -185,23 +217,28 @@ class CalculatorApp {
   }
 
   switchMode(mode) {
-    const nextMode = mode === 'data' || mode === 'settings' ? mode : 'standard';
+    const isConv = this.isConverterMode(mode);
+    const nextMode = mode === 'settings' || isConv ? mode : 'standard';
     if (nextMode === 'settings' && this.mode !== 'settings') {
       this.lastMode = this.mode;
     }
     this.mode = nextMode;
 
-    const titles = {
-      standard: '標準',
-      data: 'データ',
-      settings: '設定'
-    };
-    this.modeTitle.textContent = titles[this.mode];
+    if (this.isConverterMode(this.mode)) {
+      this.converter.setCategory(this.mode);
+      this.populateConverterUnits();
+      this.modeTitle.textContent = this.converter.getCategoryMeta().title;
+    } else if (this.mode === 'settings') {
+      this.modeTitle.textContent = '設定';
+    } else {
+      this.modeTitle.textContent = '標準';
+    }
 
+    const convActive = this.isConverterMode(this.mode);
     document.getElementById('view-standard').classList.toggle('active', this.mode === 'standard');
-    document.getElementById('view-data').classList.toggle('active', this.mode === 'data');
+    document.getElementById('view-converter').classList.toggle('active', convActive);
     document.getElementById('view-settings').classList.toggle('active', this.mode === 'settings');
-    this.workspace.classList.toggle('converter-active', this.mode === 'data');
+    this.workspace.classList.toggle('converter-active', convActive);
     this.workspace.classList.toggle('settings-active', this.mode === 'settings');
     this.historyToggle.style.visibility = this.mode === 'standard' ? 'visible' : 'hidden';
 
@@ -223,7 +260,7 @@ class CalculatorApp {
     });
 
     this.setPanelOpen(false);
-    if (this.mode === 'data') {
+    if (convActive) {
       this.updateConverter();
     }
   }
@@ -244,7 +281,7 @@ class CalculatorApp {
         return;
       }
       if (!e.repeat) {
-        if (this.mode === 'data') {
+        if (this.isConverterMode()) {
           this.converter.handleAction('ce');
           this.updateConverter();
         } else {
@@ -258,7 +295,7 @@ class CalculatorApp {
       return;
     }
 
-    if (this.mode === 'data') {
+    if (this.isConverterMode()) {
       if (/^[0-9]$/.test(key)) {
         this.converter.inputDigit(key);
         this.updateConverter();
@@ -268,6 +305,9 @@ class CalculatorApp {
       } else if (key === 'Backspace') {
         e.preventDefault();
         this.converter.handleAction('backspace');
+        this.updateConverter();
+      } else if (key === '-' && this.converter.getCategoryMeta().allowNegative) {
+        this.converter.handleAction('negate');
         this.updateConverter();
       }
       return;

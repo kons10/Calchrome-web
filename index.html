@@ -63,9 +63,53 @@
             <md-divider role="separator"></md-divider>
 
             <div class="drawer-section-title">コンバーター</div>
+            <md-list-item type="button" role="menuitem" data-mode="volume">
+              <md-icon slot="start">deployed_code</md-icon>
+              ボリューム
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="length">
+              <md-icon slot="start">straighten</md-icon>
+              長さ
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="mass">
+              <md-icon slot="start">weight</md-icon>
+              重量と質量
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="temperature">
+              <md-icon slot="start">device_thermostat</md-icon>
+              温度
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="energy">
+              <md-icon slot="start">local_fire_department</md-icon>
+              エネルギー
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="area">
+              <md-icon slot="start">grid_on</md-icon>
+              面積
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="speed">
+              <md-icon slot="start">directions_run</md-icon>
+              速度
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="time">
+              <md-icon slot="start">schedule</md-icon>
+              時間
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="power">
+              <md-icon slot="start">bolt</md-icon>
+              電力/動力
+            </md-list-item>
             <md-list-item type="button" role="menuitem" data-mode="data">
               <md-icon slot="start">hard_drive</md-icon>
               データ
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="pressure">
+              <md-icon slot="start">speed</md-icon>
+              圧力
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="angle">
+              <md-icon slot="start">architecture</md-icon>
+              角度
             </md-list-item>
           </md-list>
         </div>
@@ -134,27 +178,13 @@
           </div>
         </section>
 
-        <!-- データ容量換算モード -->
-        <section class="mode-view" id="view-data" aria-label="データ容量換算">
+        <!-- 単位変換モード（共通） -->
+        <section class="mode-view" id="view-converter" aria-label="単位変換">
           <div class="converter-display">
             <div class="unit-block">
               <div class="unit-value" id="conv-from-value" aria-live="polite">1</div>
               <div class="unit-row">
-                <md-outlined-select class="unit-select" id="conv-from-unit" label="変換元">
-                  <md-select-option value="B"><div slot="headline">バイト (B)</div></md-select-option>
-                  <md-select-option value="kB"><div slot="headline">キロバイト (kB, 1000進)</div></md-select-option>
-                  <md-select-option value="MB"><div slot="headline">メガバイト (MB, 1000進)</div></md-select-option>
-                  <md-select-option value="GB" selected><div slot="headline">ギガバイト (GB, 1000進)</div></md-select-option>
-                  <md-select-option value="TB"><div slot="headline">テラバイト (TB, 1000進)</div></md-select-option>
-                  <md-select-option value="KiB"><div slot="headline">キビバイト (KiB, 1024進)</div></md-select-option>
-                  <md-select-option value="MiB"><div slot="headline">メビバイト (MiB, 1024進)</div></md-select-option>
-                  <md-select-option value="GiB"><div slot="headline">ギビバイト (GiB, 1024進)</div></md-select-option>
-                  <md-select-option value="TiB"><div slot="headline">テビバイト (TiB, 1024進)</div></md-select-option>
-                  <md-select-option value="b"><div slot="headline">ビット (b)</div></md-select-option>
-                  <md-select-option value="kb"><div slot="headline">キロビット (kb)</div></md-select-option>
-                  <md-select-option value="Mb"><div slot="headline">メガビット (Mb)</div></md-select-option>
-                  <md-select-option value="Gb"><div slot="headline">ギガビット (Gb)</div></md-select-option>
-                </md-outlined-select>
+                <md-outlined-select class="unit-select" id="conv-from-unit" label="変換元"></md-outlined-select>
                 <md-icon-button id="conv-swap" aria-label="単位を入れ替え">
                   <md-icon>swap_vert</md-icon>
                 </md-icon-button>
@@ -162,23 +192,9 @@
             </div>
 
             <div class="unit-block">
-              <div class="unit-value secondary" id="conv-to-value" aria-live="polite">0.931322574615</div>
+              <div class="unit-value secondary" id="conv-to-value" aria-live="polite">0</div>
               <div class="unit-row">
-                <md-outlined-select class="unit-select" id="conv-to-unit" label="変換先">
-                  <md-select-option value="B"><div slot="headline">バイト (B)</div></md-select-option>
-                  <md-select-option value="kB"><div slot="headline">キロバイト (kB, 1000進)</div></md-select-option>
-                  <md-select-option value="MB"><div slot="headline">メガバイト (MB, 1000進)</div></md-select-option>
-                  <md-select-option value="GB"><div slot="headline">ギガバイト (GB, 1000進)</div></md-select-option>
-                  <md-select-option value="TB"><div slot="headline">テラバイト (TB, 1000進)</div></md-select-option>
-                  <md-select-option value="KiB"><div slot="headline">キビバイト (KiB, 1024進)</div></md-select-option>
-                  <md-select-option value="MiB"><div slot="headline">メビバイト (MiB, 1024進)</div></md-select-option>
-                  <md-select-option value="GiB" selected><div slot="headline">ギビバイト (GiB, 1024進)</div></md-select-option>
-                  <md-select-option value="TiB"><div slot="headline">テビバイト (TiB, 1024進)</div></md-select-option>
-                  <md-select-option value="b"><div slot="headline">ビット (b)</div></md-select-option>
-                  <md-select-option value="kb"><div slot="headline">キロビット (kb)</div></md-select-option>
-                  <md-select-option value="Mb"><div slot="headline">メガビット (Mb)</div></md-select-option>
-                  <md-select-option value="Gb"><div slot="headline">ギガビット (Gb)</div></md-select-option>
-                </md-outlined-select>
+                <md-outlined-select class="unit-select" id="conv-to-unit" label="変換先"></md-outlined-select>
               </div>
               <div class="unit-hint" id="conv-hint"></div>
             </div>
@@ -201,7 +217,7 @@
             <md-outlined-button class="num-btn" data-conv-value="2">2</md-outlined-button>
             <md-outlined-button class="num-btn" data-conv-value="3">3</md-outlined-button>
 
-            <div></div>
+            <md-outlined-button class="num-btn" id="conv-negate" data-conv-action="negate" aria-label="符号反転" disabled>+/−</md-outlined-button>
             <md-outlined-button class="num-btn" data-conv-value="0">0</md-outlined-button>
             <md-outlined-button class="num-btn" data-conv-action="decimal" aria-label="小数点">.</md-outlined-button>
           </div>
