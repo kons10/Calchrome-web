@@ -1,5 +1,11 @@
 import { STORAGE_KEYS, loadString, saveString } from '../core/storage.js';
-import { getSavedLangSetting, saveLangSetting, resolveLang } from '../core/i18n.js';
+import { getSavedLangSetting, saveLangSetting, resolveLang, t } from '../core/i18n.js';
+import {
+  isOfflineSupported,
+  getSavedOfflineEnabled,
+  enableOffline,
+  disableOffline
+} from '../core/offline.js';
 
 function normalizeTheme(value) {
   return value === 'light' || value === 'dark' || value === 'system'
@@ -21,6 +27,10 @@ export class SettingsView {
     this.onLangChange = onLangChange;
     this.themeRadios = Array.from(document.querySelectorAll('md-radio[name="app-theme"]'));
     this.langRadios = Array.from(document.querySelectorAll('md-radio[name="app-lang"]'));
+    this.offlineToggle = document.getElementById('offline-toggle');
+    this.offlineStatus = document.getElementById('offline-status');
+    this.offlineStatusKey = 'offlineStatusDisabled';
+    this.lang = resolveLang();
 
     const currentTheme = normalizeTheme(loadString(STORAGE_KEYS.theme, 'system'));
     applyTheme(currentTheme);
@@ -29,6 +39,7 @@ export class SettingsView {
     const currentLangSetting = getSavedLangSetting();
     this.syncRadios(this.langRadios, currentLangSetting);
 
+    this.initOfflineControls();
     this.bindEvents();
   }
 
@@ -36,6 +47,36 @@ export class SettingsView {
     for (const radio of radios) {
       radio.checked = radio.value === value;
     }
+  }
+
+  initOfflineControls() {
+    if (!this.offlineToggle) return;
+    if (!isOfflineSupported()) {
+      this.offlineToggle.selected = false;
+      this.offlineToggle.disabled = true;
+      this.setOfflineStatus('offlineStatusUnsupported', this.lang);
+      return;
+    }
+
+    const enabled = getSavedOfflineEnabled();
+    this.offlineToggle.selected = enabled;
+    this.offlineToggle.disabled = false;
+    this.setOfflineStatus(enabled ? 'offlineStatusEnabled' : 'offlineStatusDisabled', this.lang);
+  }
+
+  setOfflineStatus(key, lang = this.lang) {
+    this.offlineStatusKey = key;
+    if (this.offlineStatus) {
+      this.offlineStatus.textContent = t(key, lang);
+    }
+  }
+
+  updateLanguage(lang) {
+    this.lang = lang;
+    if (this.offlineToggle) {
+      this.offlineToggle.setAttribute('aria-label', t('settingsOfflineToggleLabel', lang));
+    }
+    this.setOfflineStatus(this.offlineStatusKey, lang);
   }
 
   bindEvents() {
@@ -52,7 +93,33 @@ export class SettingsView {
       radio.addEventListener('change', () => {
         if (!radio.checked) return;
         const setting = saveLangSetting(radio.value);
-        this.onLangChange?.(resolveLang(setting), setting);
+        const resolved = resolveLang(setting);
+        this.lang = resolved;
+        this.onLangChange?.(resolved, setting);
+      });
+    }
+
+    if (this.offlineToggle) {
+      this.offlineToggle.addEventListener('change', async () => {
+        if (!isOfflineSupported()) return;
+        const wantsEnabled = Boolean(this.offlineToggle.selected);
+        this.offlineToggle.disabled = true;
+
+        try {
+          if (wantsEnabled) {
+            this.setOfflineStatus('offlineStatusEnabling', this.lang);
+            await enableOffline();
+            this.setOfflineStatus('offlineStatusEnabled', this.lang);
+          } else {
+            await disableOffline();
+            this.setOfflineStatus('offlineStatusDisabled', this.lang);
+          }
+        } catch {
+          this.offlineToggle.selected = !wantsEnabled;
+          this.setOfflineStatus('offlineStatusError', this.lang);
+        } finally {
+          this.offlineToggle.disabled = false;
+        }
       });
     }
   }

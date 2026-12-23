@@ -2,6 +2,7 @@ import { math, formatResultNumber } from './core/math.js';
 import { STORAGE_KEYS, loadArray, saveArray } from './core/storage.js';
 import { resolveLang, t, getUnitLabel } from './core/i18n.js';
 import { fetchFrankfurterRates } from './core/currency.js';
+import { syncOfflineOnBoot } from './core/offline.js';
 import { StandardCalculator } from './modes/standard.js';
 import { CONVERTER_CATEGORIES, UnitConverter } from './modes/converter.js';
 import { SettingsView } from './modes/settings.js';
@@ -73,6 +74,7 @@ class CalculatorApp {
     this.applyLanguage();
     this.updateDisplay(this.calc.getDisplayState());
     this.updateMemoryButtons();
+    syncOfflineOnBoot();
   }
 
   isConverterMode(mode = this.mode) {
@@ -105,6 +107,7 @@ class CalculatorApp {
       }
     });
 
+    this.settings.updateLanguage(this.lang);
     this.convFromUnit.label = t('convFromLabel', this.lang);
     this.convToUnit.label = t('convToLabel', this.lang);
     this.historyToggle.setAttribute('aria-label', t('ariaHistory', this.lang));
@@ -502,7 +505,8 @@ async function bootCalculator() {
       window.customElements.whenDefined('md-list-item'),
       window.customElements.whenDefined('md-outlined-button'),
       window.customElements.whenDefined('md-outlined-select'),
-      window.customElements.whenDefined('md-radio')
+      window.customElements.whenDefined('md-radio'),
+      window.customElements.whenDefined('md-switch')
     ]);
   }
   new CalculatorApp();
