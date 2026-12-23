@@ -3,6 +3,7 @@ export const STORAGE_KEYS = {
   memory: 'calchrome_memory_v1',
   theme: 'calchrome_theme_v1',
   lang: 'calchrome_lang_v1',
+  offline: 'calchrome_offline_v1',
   fxCache: 'calchrome_fx_v2'
 };
 

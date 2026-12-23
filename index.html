@@ -297,6 +297,24 @@
               </div>
             </details>
 
+            <details class="settings-card" open>
+              <summary class="settings-card-summary">
+                <md-icon>offline_pin</md-icon>
+                <div class="settings-card-text">
+                  <span class="settings-card-title" data-i18n="settingsOfflineTitle">オフライン利用</span>
+                  <span class="settings-card-desc" data-i18n="settingsOfflineDesc">アプリ本体と必要な部品を端末に保存して、通信なしでも使えるようにします</span>
+                </div>
+                <md-icon class="settings-chevron">expand_more</md-icon>
+              </summary>
+              <div class="settings-card-body">
+                <label class="offline-toggle-row">
+                  <span data-i18n="settingsOfflineToggleLabel">オフライン利用を有効にする</span>
+                  <md-switch id="offline-toggle" aria-label="オフライン利用を有効にする"></md-switch>
+                </label>
+                <p class="offline-status" id="offline-status" aria-live="polite"></p>
+              </div>
+            </details>
+
             <h2 class="settings-section-title" data-i18n="settingsAbout">バージョン情報</h2>
             <details class="settings-card" open>
               <summary class="settings-card-summary">
