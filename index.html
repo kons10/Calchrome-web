@@ -1,513 +1,341 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>計算機アプリ</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-        }
-        
-        body {
-            font-family: 'Roboto', sans-serif;
-            background: transparent;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        .calculator-container {
-            background: #ffffff;
-            width: 100%;
-            height: 100%;
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .display {
-            background: #f5f5f5;
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 8px;
-            text-align: right;
-            flex: 0 0 auto;
-            min-height: 80px;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-        }
-        
-        .expression {
-            font-size: 12px;
-            color: #666;
-            min-height: 16px;
-            margin-bottom: 4px;
-            word-break: break-all;
-        }
-        
-        .result {
-            font-size: clamp(24px, 8vw, 36px);
-            color: #333;
-            font-weight: bold;
-            word-break: break-all;
-            overflow-x: auto;
-        }
-        
-        .buttons {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            grid-template-rows: repeat(5, 1fr);
-            gap: 6px;
-            flex: 1 1 auto;
-            min-height: 0;
-        }
-        
-        md-outlined-button {
-            --md-outlined-button-container-height: 100%;
-            --md-outlined-button-label-text-size: clamp(14px, 5vw, 20px);
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-            transition: background-color 0.2s ease;
-        }
-        
-        md-outlined-button:hover {
-            background-color: rgba(0, 0, 0, 0.05);
-        }
-        
-        md-outlined-button:active {
-            background-color: rgba(0, 0, 0, 0.1);
-        }
-        
-        md-outlined-button:focus-visible {
-            outline: 2px solid #2196f3;
-            outline-offset: 2px;
-        }
-        
-        .operator-btn {
-            --md-outlined-button-label-text-color: #ff9800;
-        }
-        
-        .function-btn {
-            --md-outlined-button-label-text-color: #607d8b;
-        }
-        
-        .equals-btn {
-            --md-outlined-button-label-text-color: #4caf50;
-        }
-        
-        .clear-btn {
-            --md-outlined-button-label-text-color: #f44336;
-        }
-        
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>電卓</title>
 
-    </style>
+  <script>
+    try {
+      const t = localStorage.getItem('calchrome_theme_v1');
+      if (t === 'light' || t === 'dark') {
+        document.documentElement.setAttribute('data-theme', t);
+      }
+      const l = localStorage.getItem('calchrome_lang_v1');
+      if (l === 'en' || l === 'ja' || l === 'zh-CN' || l === 'zh-TW' || l === 'ko') {
+        document.documentElement.lang = l;
+      }
+    } catch {}
+  </script>
+
+  <!-- Material Symbols & Google Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+
+  <!-- @material/web -->
+  <script type="importmap">
+    {
+      "imports": {
+        "@material/web/": "https://esm.run/@material/web/"
+      }
+    }
+  </script>
+  <script type="module" src="https://esm.run/@material/web/all.js"></script>
+
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/app.css" />
 </head>
 <body>
-    <div class="calculator-container">
-        <div class="display">
+  <div class="app-shell">
+    <!-- 上部バー -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <md-icon-button id="menu-toggle" aria-label="メニューを開く">
+          <md-icon>menu</md-icon>
+        </md-icon-button>
+        <span class="mode-title" id="mode-title">標準</span>
+      </div>
+      <div>
+        <md-icon-button id="history-toggle" class="history-toggle-btn" aria-label="履歴を表示">
+          <md-icon>history</md-icon>
+        </md-icon-button>
+      </div>
+    </header>
+
+    <!-- nav-drawer -->
+    <nav-drawer id="drawer">
+      <div class="drawer-backdrop" id="drawer-backdrop"></div>
+      <aside class="drawer-panel" aria-label="ナビゲーション">
+        <div class="drawer-scroll">
+          <md-list aria-label="電卓のモード一覧" role="menubar">
+            <div class="drawer-section-title" data-i18n="drawerCalculator">計算機</div>
+            <md-list-item type="button" role="menuitem" data-mode="standard" selected>
+              <md-icon slot="start">calculate</md-icon>
+              <span data-i18n="mode_standard">標準</span>
+            </md-list-item>
+
+            <md-divider role="separator"></md-divider>
+
+            <div class="drawer-section-title" data-i18n="drawerConverter">コンバーター</div>
+            <md-list-item type="button" role="menuitem" data-mode="currency">
+              <md-icon slot="start">currency_exchange</md-icon>
+              <span data-i18n="mode_currency">通貨</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="volume">
+              <md-icon slot="start">deployed_code</md-icon>
+              <span data-i18n="mode_volume">ボリューム</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="length">
+              <md-icon slot="start">straighten</md-icon>
+              <span data-i18n="mode_length">長さ</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="mass">
+              <md-icon slot="start">weight</md-icon>
+              <span data-i18n="mode_mass">重量と質量</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="temperature">
+              <md-icon slot="start">device_thermostat</md-icon>
+              <span data-i18n="mode_temperature">温度</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="energy">
+              <md-icon slot="start">local_fire_department</md-icon>
+              <span data-i18n="mode_energy">エネルギー</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="area">
+              <md-icon slot="start">grid_on</md-icon>
+              <span data-i18n="mode_area">面積</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="speed">
+              <md-icon slot="start">directions_run</md-icon>
+              <span data-i18n="mode_speed">速度</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="time">
+              <md-icon slot="start">schedule</md-icon>
+              <span data-i18n="mode_time">時間</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="power">
+              <md-icon slot="start">bolt</md-icon>
+              <span data-i18n="mode_power">電力/動力</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="data">
+              <md-icon slot="start">hard_drive</md-icon>
+              <span data-i18n="mode_data">データ</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="pressure">
+              <md-icon slot="start">speed</md-icon>
+              <span data-i18n="mode_pressure">圧力</span>
+            </md-list-item>
+            <md-list-item type="button" role="menuitem" data-mode="angle">
+              <md-icon slot="start">architecture</md-icon>
+              <span data-i18n="mode_angle">角度</span>
+            </md-list-item>
+          </md-list>
+        </div>
+
+        <div class="drawer-footer">
+          <md-divider role="separator"></md-divider>
+          <md-list aria-label="設定" role="menubar">
+            <md-list-item type="button" role="menuitem" data-mode="settings">
+              <md-icon slot="start">settings</md-icon>
+              <span data-i18n="mode_settings">設定</span>
+            </md-list-item>
+          </md-list>
+        </div>
+      </aside>
+    </nav-drawer>
+
+    <!-- 本体 -->
+    <div class="workspace" id="workspace">
+      <main class="calc-column">
+        <!-- 標準電卓モード -->
+        <section class="mode-view active" id="view-standard" aria-label="標準電卓">
+          <div class="display">
             <div class="expression" id="expression"></div>
-            <div class="result" id="result">0</div>
+            <div class="result" id="result" aria-live="polite">0</div>
+          </div>
+
+          <div class="memory-row">
+            <md-text-button id="btn-mc" data-mem="mc" disabled>MC</md-text-button>
+            <md-text-button id="btn-mr" data-mem="mr" disabled>MR</md-text-button>
+            <md-text-button data-mem="mplus">M+</md-text-button>
+            <md-text-button data-mem="mminus">M−</md-text-button>
+            <md-text-button data-mem="ms">MS</md-text-button>
+            <md-text-button id="btn-mview" class="memory-dropdown-btn" data-mem="mview" disabled>M▾</md-text-button>
+          </div>
+
+          <div class="keypad">
+            <md-filled-tonal-button data-action="percent" aria-label="%">%</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="ce" aria-label="CE">CE</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="clear" aria-label="C">C</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="backspace" aria-label="⌫">⌫</md-filled-tonal-button>
+
+            <md-filled-tonal-button data-action="reciprocal" aria-label="1/x">1/x</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="square" aria-label="x²">x²</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="sqrt" aria-label="²√x">²√x</md-filled-tonal-button>
+            <md-filled-tonal-button data-action="operator" data-value="/" aria-label="÷">÷</md-filled-tonal-button>
+
+            <md-outlined-button class="num-btn" data-value="7">7</md-outlined-button>
+            <md-outlined-button class="num-btn" data-value="8">8</md-outlined-button>
+            <md-outlined-button class="num-btn" data-value="9">9</md-outlined-button>
+            <md-filled-tonal-button data-action="operator" data-value="*" aria-label="×">×</md-filled-tonal-button>
+
+            <md-outlined-button class="num-btn" data-value="4">4</md-outlined-button>
+            <md-outlined-button class="num-btn" data-value="5">5</md-outlined-button>
+            <md-outlined-button class="num-btn" data-value="6">6</md-outlined-button>
+            <md-filled-tonal-button data-action="operator" data-value="-" aria-label="−">−</md-filled-tonal-button>
+
+            <md-outlined-button class="num-btn" data-value="1">1</md-outlined-button>
+            <md-outlined-button class="num-btn" data-value="2">2</md-outlined-button>
+            <md-outlined-button class="num-btn" data-value="3">3</md-outlined-button>
+            <md-filled-tonal-button data-action="operator" data-value="+" aria-label="+">+</md-filled-tonal-button>
+
+            <md-outlined-button class="num-btn" data-action="negate" aria-label="+/−">+/−</md-outlined-button>
+            <md-outlined-button class="num-btn" data-value="0">0</md-outlined-button>
+            <md-outlined-button class="num-btn" data-action="decimal" aria-label=".">.</md-outlined-button>
+            <md-filled-button data-action="equals" aria-label="=">=</md-filled-button>
+          </div>
+        </section>
+
+        <!-- 単位変換モード（共通） -->
+        <section class="mode-view" id="view-converter" aria-label="単位変換">
+          <div class="converter-display">
+            <div class="unit-block">
+              <div class="unit-value" id="conv-from-value" aria-live="polite">1</div>
+              <div class="unit-row">
+                <md-outlined-select class="unit-select" id="conv-from-unit" label="変換元"></md-outlined-select>
+                <md-icon-button id="conv-swap" aria-label="単位を入れ替え">
+                  <md-icon>swap_vert</md-icon>
+                </md-icon-button>
+              </div>
+            </div>
+
+            <div class="unit-block">
+              <div class="unit-value secondary" id="conv-to-value" aria-live="polite">0</div>
+              <div class="unit-row">
+                <md-outlined-select class="unit-select" id="conv-to-unit" label="変換先"></md-outlined-select>
+              </div>
+              <div class="unit-hint" id="conv-hint"></div>
+            </div>
+          </div>
+
+          <div class="converter-keypad">
+            <div></div>
+            <md-filled-tonal-button data-conv-action="ce" aria-label="CE">CE</md-filled-tonal-button>
+            <md-filled-tonal-button data-conv-action="backspace" aria-label="⌫">⌫</md-filled-tonal-button>
+
+            <md-outlined-button class="num-btn" data-conv-value="7">7</md-outlined-button>
+            <md-outlined-button class="num-btn" data-conv-value="8">8</md-outlined-button>
+            <md-outlined-button class="num-btn" data-conv-value="9">9</md-outlined-button>
+
+            <md-outlined-button class="num-btn" data-conv-value="4">4</md-outlined-button>
+            <md-outlined-button class="num-btn" data-conv-value="5">5</md-outlined-button>
+            <md-outlined-button class="num-btn" data-conv-value="6">6</md-outlined-button>
+
+            <md-outlined-button class="num-btn" data-conv-value="1">1</md-outlined-button>
+            <md-outlined-button class="num-btn" data-conv-value="2">2</md-outlined-button>
+            <md-outlined-button class="num-btn" data-conv-value="3">3</md-outlined-button>
+
+            <md-outlined-button class="num-btn" id="conv-negate" data-conv-action="negate" aria-label="+/−" disabled>+/−</md-outlined-button>
+            <md-outlined-button class="num-btn" data-conv-value="0">0</md-outlined-button>
+            <md-outlined-button class="num-btn" data-conv-action="decimal" aria-label=".">.</md-outlined-button>
+          </div>
+        </section>
+
+        <!-- 設定画面 -->
+        <section class="mode-view settings-view" id="view-settings" aria-label="設定">
+          <div class="settings-content">
+            <h2 class="settings-section-title" data-i18n="settingsAppearance">外観</h2>
+            <details class="settings-card" open>
+              <summary class="settings-card-summary">
+                <md-icon>palette</md-icon>
+                <div class="settings-card-text">
+                  <span class="settings-card-title" data-i18n="settingsThemeTitle">アプリ テーマ</span>
+                  <span class="settings-card-desc" data-i18n="settingsThemeDesc">表示するアプリ テーマを選択します</span>
+                </div>
+                <md-icon class="settings-chevron">expand_more</md-icon>
+              </summary>
+              <div class="settings-card-body" role="radiogroup" aria-label="アプリ テーマ">
+                <label class="theme-option">
+                  <md-radio name="app-theme" value="light"></md-radio>
+                  <span data-i18n="themeLight">ライト</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-theme" value="dark"></md-radio>
+                  <span data-i18n="themeDark">ダーク</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-theme" value="system"></md-radio>
+                  <span data-i18n="themeSystem">システム設定を使用する</span>
+                </label>
+              </div>
+            </details>
+
+            <details class="settings-card" open>
+              <summary class="settings-card-summary">
+                <md-icon>language</md-icon>
+                <div class="settings-card-text">
+                  <span class="settings-card-title" data-i18n="settingsLangTitle">言語</span>
+                  <span class="settings-card-desc" data-i18n="settingsLangDesc">表示する言語を選択します</span>
+                </div>
+                <md-icon class="settings-chevron">expand_more</md-icon>
+              </summary>
+              <div class="settings-card-body" role="radiogroup" aria-label="Language">
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="system"></md-radio>
+                  <span data-i18n="langSystem">システム設定を使用する</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="en"></md-radio>
+                  <span>English</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="ja"></md-radio>
+                  <span>日本語</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="zh-CN"></md-radio>
+                  <span>简体中文</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="zh-TW"></md-radio>
+                  <span>繁體中文</span>
+                </label>
+                <label class="theme-option">
+                  <md-radio name="app-lang" value="ko"></md-radio>
+                  <span>한국어</span>
+                </label>
+              </div>
+            </details>
+
+            <h2 class="settings-section-title" data-i18n="settingsAbout">バージョン情報</h2>
+            <details class="settings-card" open>
+              <summary class="settings-card-summary">
+                <md-icon>calculate</md-icon>
+                <div class="settings-card-text">
+                  <span class="settings-card-title" data-i18n="settingsAppName">電卓 (Calchrome-web)</span>
+                  <span class="settings-card-desc" data-i18n="settingsAppDesc">mathjs (BigNumber, 精度 64) · Frankfurter v2 · ES モジュール構成</span>
+                </div>
+                <md-icon class="settings-chevron">expand_more</md-icon>
+              </summary>
+              <div class="settings-card-body">
+                <a class="settings-link" href="https://github.com/kons10/Calchrome-web" target="_blank" rel="noopener noreferrer" data-i18n="settingsGithubLink">
+                  GitHub でプロジェクトを見る
+                </a>
+              </div>
+            </details>
+          </div>
+        </section>
+      </main>
+
+      <!-- 履歴・メモリ パネル -->
+      <div class="panel-backdrop" id="panel-backdrop"></div>
+      <aside class="side-panel" id="side-panel" aria-label="履歴とメモリ">
+        <md-tabs id="panel-tabs">
+          <md-primary-tab id="tab-history" active data-i18n="tabHistory">履歴</md-primary-tab>
+          <md-primary-tab id="tab-memory" data-i18n="tabMemory">メモリ</md-primary-tab>
+        </md-tabs>
+        <div class="panel-body" id="panel-body">
+          <div class="panel-empty">まだ履歴がありません。</div>
         </div>
-        
-        <div class="buttons">
-            <md-outlined-button class="clear-btn" data-action="clear">AC</md-outlined-button>
-            <md-outlined-button class="function-btn" data-action="backspace">⌫</md-outlined-button>
-            <md-outlined-button class="function-btn" data-action="percent">%</md-outlined-button>
-            <md-outlined-button class="operator-btn" data-action="operator" data-value="/">÷</md-outlined-button>
-            
-            <md-outlined-button data-value="7">7</md-outlined-button>
-            <md-outlined-button data-value="8">8</md-outlined-button>
-            <md-outlined-button data-value="9">9</md-outlined-button>
-            <md-outlined-button class="operator-btn" data-action="operator" data-value="*">×</md-outlined-button>
-            
-            <md-outlined-button data-value="4">4</md-outlined-button>
-            <md-outlined-button data-value="5">5</md-outlined-button>
-            <md-outlined-button data-value="6">6</md-outlined-button>
-            <md-outlined-button class="operator-btn" data-action="operator" data-value="-">−</md-outlined-button>
-            
-            <md-outlined-button data-value="1">1</md-outlined-button>
-            <md-outlined-button data-value="2">2</md-outlined-button>
-            <md-outlined-button data-value="3">3</md-outlined-button>
-            <md-outlined-button class="operator-btn" data-action="operator" data-value="+">+</md-outlined-button>
-            
-            <md-outlined-button data-action="negate">±</md-outlined-button>
-            <md-outlined-button data-value="0">0</md-outlined-button>
-            <md-outlined-button data-action="decimal">.</md-outlined-button>
-            <md-outlined-button class="equals-btn" data-action="equals">=</md-outlined-button>
+        <div class="panel-footer">
+          <md-icon-button id="panel-clear" aria-label="消去">
+            <md-icon>delete</md-icon>
+          </md-icon-button>
         </div>
+      </aside>
     </div>
+  </div>
 
-    <script type="module" src="./mwc.js"></script>
-    <script type="module">
-        import { create, all } from 'https://esm.sh/mathjs';
-
-        const math = create(all, {
-            number: 'BigNumber',
-            precision: 64
-        });
-
-        // 計算機のロジック
-        class Calculator {
-            constructor() {
-                this.currentValue = '0';
-                this.previousValue = '';
-                this.operator = null;
-                this.shouldResetScreen = false;
-                this.parentOrigin = this.resolveParentOrigin();
-                
-                this.expressionEl = document.getElementById('expression');
-                this.resultEl = document.getElementById('result');
-                
-                this.init();
-            }
-            
-            resolveParentOrigin() {
-                if (document.referrer) {
-                    try {
-                        const origin = new URL(document.referrer).origin;
-                        if (origin && origin !== 'null') {
-                            return origin;
-                        }
-                    } catch {
-                        // referrerが不正な場合は自オリジンを使う
-                    }
-                }
-                return window.location.origin && window.location.origin !== 'null'
-                    ? window.location.origin
-                    : null;
-            }
-            
-            init() {
-                // ボタンイベントのバインディング
-                document.querySelectorAll('md-outlined-button').forEach(button => {
-                    button.addEventListener('click', (e) => {
-                        e.preventDefault();
-                        this.handleButtonClick(button);
-                    });
-                });
-                
-                // キーボードサポート
-                document.addEventListener('keydown', (e) => {
-                    this.handleKeyPress(e);
-                });
-                
-                // iframe メッセージ対応（親ウィンドウとの通信）
-                window.addEventListener('message', (event) => {
-                    if (this.parentOrigin && event.origin !== this.parentOrigin) {
-                        return;
-                    }
-                    if (event.data && event.data.type === 'calculator') {
-                        console.log('Received message:', event.data);
-                    }
-                });
-                
-                this.updateDisplay();
-            }
-            
-            handleButtonClick(button) {
-                const action = button.getAttribute('data-action');
-                const value = button.getAttribute('data-value');
-                
-                // data-action を先に判定する（演算子ボタンは data-action と data-value の両方を持つ）
-                if (action) {
-                    this.handleAction(action, value);
-                } else if (value !== null) {
-                    this.inputNumber(value);
-                }
-            }
-            
-            handleKeyPress(e) {
-                const key = e.key;
-                
-                if (/^[0-9]$/.test(key)) {
-                    this.inputNumber(key);
-                } else if (key === '+' || key === '-' || key === '*' || key === '/') {
-                    e.preventDefault();
-                    if (!e.repeat) {
-                        this.setOperator(key);
-                    }
-                } else if (key === 'x' || key === 'X') {
-                    e.preventDefault();
-                    if (!e.repeat) {
-                        this.setOperator('*');
-                    }
-                } else if (key === '.') {
-                    this.inputDecimal();
-                } else if (key === 'Enter' || key === '=') {
-                    e.preventDefault();
-                    if (!e.repeat) {
-                        this.calculate();
-                    }
-                } else if (key === 'Backspace') {
-                    e.preventDefault();
-                    this.backspace();
-                } else if (key === 'Escape' || key === 'c' || key === 'C') {
-                    if (!e.repeat) {
-                        this.clear();
-                    }
-                } else if (key === '%') {
-                    e.preventDefault();
-                    if (!e.repeat) {
-                        this.percent();
-                    }
-                }
-            }
-            
-            inputNumber(num) {
-                if (this.currentValue === 'Error') {
-                    this.currentValue = num;
-                    this.shouldResetScreen = false;
-                    this.updateDisplay();
-                    return;
-                }
-                
-                // 最大入力桁数の制限（15 桁）
-                if (!this.shouldResetScreen && this.currentValue.replace(/[-.]/g, '').length >= 15) {
-                    return;
-                }
-                
-                if (this.shouldResetScreen) {
-                    this.currentValue = num;
-                    this.shouldResetScreen = false;
-                } else {
-                    this.currentValue = this.currentValue === '0' ? num : this.currentValue + num;
-                }
-                this.updateDisplay();
-            }
-            
-            inputDecimal() {
-                if (this.shouldResetScreen || this.currentValue === 'Error') {
-                    this.currentValue = '0.';
-                    this.shouldResetScreen = false;
-                } else if (!this.currentValue.includes('.')) {
-                    this.currentValue += '.';
-                }
-                this.updateDisplay();
-            }
-            
-            setOperator(op) {
-                if (this.currentValue === 'Error') {
-                    return;
-                }
-                
-                if (this.operator && !this.shouldResetScreen) {
-                    this.calculate();
-                    if (this.currentValue === 'Error') {
-                        return;
-                    }
-                }
-                
-                this.previousValue = this.currentValue;
-                this.operator = op;
-                this.shouldResetScreen = true;
-                this.updateDisplay();
-            }
-            
-            handleAction(action, value) {
-                switch (action) {
-                    case 'clear':
-                        this.clear();
-                        break;
-                    case 'backspace':
-                        this.backspace();
-                        break;
-                    case 'operator':
-                        this.setOperator(value);
-                        break;
-                    case 'equals':
-                        this.calculate();
-                        break;
-                    case 'decimal':
-                        this.inputDecimal();
-                        break;
-                    case 'percent':
-                        this.percent();
-                        break;
-                    case 'negate':
-                        this.negate();
-                        break;
-                }
-            }
-            
-            clear() {
-                this.currentValue = '0';
-                this.previousValue = '';
-                this.operator = null;
-                this.shouldResetScreen = false;
-                this.updateDisplay();
-            }
-            
-            backspace() {
-                if (this.currentValue === 'Error') {
-                    this.clear();
-                    return;
-                }
-                if (this.shouldResetScreen) {
-                    return;
-                }
-                if (this.currentValue.includes('e') || this.currentValue.includes('E')) {
-                    return;
-                }
-                
-                const next = this.currentValue.slice(0, -1);
-                if (next === '' || next === '-' || next === '-0') {
-                    this.currentValue = '0';
-                } else {
-                    this.currentValue = next;
-                }
-                this.updateDisplay();
-            }
-            
-            formatResultNumber(result) {
-                if (!result || !result.isFinite || !result.isFinite()) {
-                    return 'Error';
-                }
-                if (result.isZero()) {
-                    return '0';
-                }
-                return math.format(result, {
-                    precision: 12,
-                    lowerExp: -9,
-                    upperExp: 12
-                });
-            }
-            
-            calculate() {
-                if (!this.operator || !this.previousValue) return;
-                
-                try {
-                    const prev = math.bignumber(this.previousValue);
-                    const current = math.bignumber(this.currentValue);
-                    let result;
-                    
-                    switch (this.operator) {
-                        case '+':
-                            result = math.add(prev, current);
-                            break;
-                        case '-':
-                            result = math.subtract(prev, current);
-                            break;
-                        case '*':
-                            result = math.multiply(prev, current);
-                            break;
-                        case '/':
-                            if (current.isZero()) {
-                                this.currentValue = 'Error';
-                                this.previousValue = '';
-                                this.operator = null;
-                                this.shouldResetScreen = true;
-                                this.updateDisplay();
-                                return;
-                            }
-                            result = math.divide(prev, current);
-                            break;
-                        default:
-                            return;
-                    }
-                    
-                    this.currentValue = this.formatResultNumber(result);
-                } catch {
-                    this.currentValue = 'Error';
-                }
-                
-                this.previousValue = '';
-                this.operator = null;
-                this.shouldResetScreen = true;
-                this.updateDisplay();
-            }
-            
-            percent() {
-                if (this.currentValue === 'Error') return;
-                try {
-                    const value = math.bignumber(this.currentValue);
-                    this.currentValue = this.formatResultNumber(math.divide(value, math.bignumber(100)));
-                } catch {
-                    this.currentValue = 'Error';
-                }
-                this.updateDisplay();
-            }
-            
-            negate() {
-                if (this.currentValue === 'Error' || this.currentValue === '0' || this.currentValue === '0.') {
-                    return;
-                }
-                if (this.currentValue.startsWith('-')) {
-                    this.currentValue = this.currentValue.slice(1);
-                } else {
-                    this.currentValue = '-' + this.currentValue;
-                }
-                this.updateDisplay();
-            }
-            
-            updateDisplay() {
-                this.resultEl.textContent = this.formatNumber(this.currentValue);
-                
-                if (this.previousValue && this.operator) {
-                    const opSymbol = this.getOperatorSymbol(this.operator);
-                    this.expressionEl.textContent = `${this.formatNumber(this.previousValue)} ${opSymbol}`;
-                } else {
-                    this.expressionEl.textContent = '';
-                }
-                
-                // 親ウィンドウに計算結果を送信
-                if (window.parent !== window && this.parentOrigin) {
-                    window.parent.postMessage({
-                        type: 'calculator',
-                        action: 'update',
-                        value: this.currentValue,
-                        expression: this.expressionEl.textContent
-                    }, this.parentOrigin);
-                }
-            }
-            
-            formatNumber(num) {
-                if (num === 'Error' || num === '-' || num === '') return num;
-                
-                // 指数表記の場合はそのまま返す（カンマ区切りしない）
-                if (num.includes('e') || num.includes('E')) {
-                    return num;
-                }
-                
-                const parts = num.split('.');
-                parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-                return parts.join('.');
-            }
-            
-            getOperatorSymbol(op) {
-                const symbols = {
-                    '+': '+',
-                    '-': '−',
-                    '*': '×',
-                    '/': '÷'
-                };
-                return symbols[op] || op;
-            }
-        }
-        
-        // カスタムエレメントの定義完了を待ってから初期化
-        async function bootCalculator() {
-            if (window.customElements && window.customElements.whenDefined) {
-                await window.customElements.whenDefined('md-outlined-button');
-            }
-            new Calculator();
-        }
-        
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', bootCalculator, { once: true });
-        } else {
-            bootCalculator();
-        }
-    </script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
