@@ -1,194 +1,102 @@
-# ChromiumOS Calculator
+# Fluent Material Calc
 
-A scientific calculator application for Chrome OS, originally developed by Google and maintained/fixed by Alex313031.
+Material Design 3（`@material/web`）と Windows 電卓風レイアウト（Fluent Design）を組み合わせた、ビルド不要の静的 Web 電卓アプリケーションです。
 
-## Features
+- **デモサイト**: [https://gcalc.pages.dev](https://gcalc.pages.dev)
+- **最新リリース**: [v1.0](https://github.com/kons10/Fluent-Material-Calc/releases/tag/v1.0)
 
-- **Scientific Calculations**: Support for trigonometric functions (sin, cos, tan), logarithms, exponents, and more
-- **Memory Functions**: Store and recall values from memory
-- **Angle Modes**: Switch between degrees and radians
-- **History**: View recent calculations
-- **Multi-language Support**: Available in 54 languages
+## 主な機能
 
-## Supported Languages
+- **標準電卓**: 四則演算、`%`（パーセント）、`±`（符号反転）、`1/x`（逆数）、`x²`（2乗）、`√`（平方根）、`C` / `CE` / `Backspace`、小数点入力、最大 15 桁の入力制限
+- **高精度計算**: `mathjs` の 64 桁精度 `BigNumber` を使用
+- **履歴・メモリ機能**: 計算履歴（最大 50 件の保存・復元）とメモリ（`MC` / `MR` / `M+` / `M-` / `MS`、一覧表示および個別削除）
+- **13 種類の単位・通貨換算**:
+  - 通貨、体積、長さ、質量、温度、エネルギー、面積、速度、時間、仕事率、データ量、圧力、角度
+  - 温度と角度は負数入力に対応
+  - データ量は 10 進（`kB` / `MB` / `GB` / `TB`）と 2 進（`KiB` / `MiB` / `GiB` / `TiB`）の換算およびヒント表示に対応
+- **為替レート換算**: [Frankfurter v2 API](https://api.frankfurter.dev/v2) からレートを取得し、主要 27 通貨（`USD`, `JPY`, `EUR`, `GBP`, `CNY`, `TWD`, `KRW` など）を優先表示（API 応答に含まれる追加通貨も利用可能）。レートは `localStorage` に 1 時間キャッシュし、取得失敗時は古いキャッシュへフォールバック
+- **テーマ・多言語対応**:
+  - テーマ: `system` / `light` / `dark`（初期描画時のチラつき防止のため `<head>` で即時適用）
+  - 言語: `system` / `en` / `ja` / `zh-CN` / `zh-TW` / `ko`
+- **オフライン利用（任意切替）**: 設定画面から Service Worker（`sw.js`）によるオフラインキャッシュを有効・無効化可能
+- **キーボード操作対応**: 数字・演算子・`Enter` / `=`・`Backspace`・`C`・`%`・`Escape` などの入力に対応
+- **親ウィンドウ連携**: iframe 埋め込み時、`postMessage`（`type: 'calculator'`, `action: 'update'`）で計算状態を通知
 
-This extension supports the following languages:
+## 技術構成
 
-| Code | Language | Code | Language |
-|------|----------|------|----------|
-| am | Amharic | it | Italian |
-| ar | Arabic | ja | Japanese |
-| bg | Bulgarian | kn | Kannada |
-| bn | Bengali | ko | Korean |
-| ca | Catalan | lt | Lithuanian |
-| cs | Czech | lv | Latvian |
-| da | Danish | ml | Malayalam |
-| de | German | mr | Marathi |
-| el | Greek | ms | Malay |
-| en | English | nl | Dutch |
-| en_GB | English (UK) | no | Norwegian |
-| es | Spanish | pl | Polish |
-| es_419 | Spanish (Latin America) | pt_BR | Portuguese (Brazil) |
-| et | Estonian | pt_PT | Portuguese (Portugal) |
-| fa | Persian | ro | Romanian |
-| fi | Finnish | ru | Russian |
-| fil | Filipino | sk | Slovak |
-| fr | French | sl | Slovenian |
-| gu | Gujarati | sr | Serbian |
-| hi | Hindi | sv | Swedish |
-| hr | Croatian | sw | Swahili |
-| hu | Hungarian | ta | Tamil |
-| id | Indonesian | te | Telugu |
-| iw | Hebrew | th | Thai |
-| tr | Turkish | uk | Ukrainian |
-| vi | Vietnamese | zh_CN | Chinese (Simplified) |
-| zh_TW | Chinese (Traditional) | | |
+`package.json` やバンドラーを使わず、ブラウザの ES Modules と `importmap` で直接動作する静的構成です。
 
-## Installation
+- **UI コンポーネント**: `@material/web`（`https://esm.run/@material/web/all.js`）
+- **計算エンジン**: `mathjs`（`https://esm.sh/mathjs`）
+- **フォント・アイコン**: Google Fonts（`Roboto`、`Material Symbols Outlined`）
+- **為替レート API**: Frankfurter v2 API（`https://api.frankfurter.dev/v2`）
+- **永続化**: `localStorage`
+- **オフラインキャッシュ**: Service Worker + Cache API（`calchrome-offline-v1`）
 
-### Loading as Unpacked Extension (Development)
+### `localStorage` 保存キー
 
-1. Open Chrome and navigate to `chrome://extensions/`
-2. Enable "Developer mode" using the toggle in the top right corner
-3. Click "Load unpacked"
-4. Select the directory containing this calculator extension
-5. The calculator should now appear in your extensions list
+| キー名 | 用途 |
+| --- | --- |
+| `calchrome_history_v1` | 計算履歴（最大 50 件） |
+| `calchrome_memory_v1` | メモリ保存値 |
+| `calchrome_theme_v1` | テーマ設定（`system` / `light` / `dark`） |
+| `calchrome_lang_v1` | 言語設定（`system` / `en` / `ja` / `zh-CN` / `zh-TW` / `ko`） |
+| `calchrome_offline_v1` | オフライン利用の有効/無効設定 |
+| `calchrome_fx_v2` | 為替レートのキャッシュ（有効期限 1 時間） |
 
-### Installing as a Chrome App
+## 使い方・ローカル実行
 
-1. Navigate to `chrome://apps/` in your browser
-2. Find the Calculator app and click to launch
+ES Modules や Service Worker を使用しているため、`file://` で直接開くのではなくローカル HTTP サーバー経由で配信してください。
 
-## Usage
-
-### Basic Operations
-- Click number buttons to input values
-- Use `+`, `-`, `×`, `÷` for basic arithmetic
-- Press `=` to calculate the result
-- Press `AC` to clear all input
-- Press `⌫` to delete the last character
-
-### Scientific Functions
-- **Trigonometry**: sin, cos, tan and their inverses (asin, acos, atan)
-- **Logarithms**: log (base 10), ln (natural log)
-- **Exponents**: x² (square), yⁿ (power), eⁿ (exponential)
-- **Roots**: √ (square root), ⁿ√Y (nth root)
-- **Constants**: π (pi), e (Euler's number)
-- **Other**: x! (factorial), 1/x (inverse), mod (modulo), % (percentage)
-
-### Memory Functions
-- `a=` : Store current value in memory
-- `a` : Recall value from memory
-
-### Angle Mode
-- `Deg` : Switch to degree mode
-- `Rad` : Switch to radian mode
-
-## File Structure
-
-```
-calculator/
-├── _locales/           # Internationalization files (54 languages)
-│   ├── en/
-│   │   └── messages.json
-│   ├── ja/
-│   │   └── messages.json
-│   └── ... (other languages)
-├── icons/              # Application icons
-│   ├── ic_calculator_32.png
-│   ├── ic_calculator_48.png
-│   ├── ic_calculator_64.png
-│   ├── ic_calculator_96.png
-│   ├── ic_calculator_128.png
-│   └── ic_calculator_256.png
-├── bg.js               # Background script for app launching
-├── foam.js             # Main application logic
-├── index.html          # Main HTML file
-└── manifest.json       # Chrome extension manifest
+```bash
+git clone https://github.com/kons10/Fluent-Material-Calc.git
+cd Fluent-Material-Calc
+python3 -m http.server 8000
 ```
 
-## Technical Details
+起動後、ブラウザで `http://localhost:8000` にアクセスします。ビルド手順は不要です。
 
-- **Manifest Version**: 3
-- **Minimum Chrome Version**: 88
-- **Permissions**:
-  - `clipboardRead`: Read from clipboard
-  - `clipboardWrite`: Write to clipboard
-  - `contextMenus`: Add context menu items
+## キーボードショートカット
 
-## Internationalization (i18n)
+| キー | 動作（標準電卓） | 動作（単位・通貨換算） |
+| --- | --- | --- |
+| `0`–`9` | 数字入力 | 数字入力 |
+| `.` | 小数点入力 | 小数点入力 |
+| `+`, `-`, `*`, `/`（または `x`） | 演算子入力 | `-` は負数許可カテゴリで符号反転 |
+| `Enter` / `=` | 計算実行 | — |
+| `Backspace` | 1 文字削除 | 1 文字削除 |
+| `c` / `C` | オールクリア（`C`） | — |
+| `%` | パーセント計算 | — |
+| `Escape` | メニュー・パネルを閉じる / クリア | メニュー・パネルを閉じる / `CE` |
 
-This extension uses Chrome's i18n system for multi-language support. All user-visible strings are stored in `_locales/*/messages.json` files.
+## オフラインキャッシュの対象
 
-### Adding a New Language
+`sw.js` では、自前の 19 ファイル（HTML / CSS / JS モジュール / 5 言語ファイル）をプリキャッシュし、外部リソースのうち以下のみキャッシュします。
 
-1. Create a new directory under `_locales/` with the appropriate language code (e.g., `_locales/fr/` for French)
-2. Copy `messages.json` from an existing locale
-3. Translate all message values while keeping the keys unchanged
-4. Update this README to include the new language
+- **キャッシュ対象ホスト**: `fonts.googleapis.com`, `fonts.gstatic.com`, `esm.run`, `cdn.jsdelivr.net`, `esm.sh`
+- **ネットワーク専用ホスト**: `api.frankfurter.dev`
 
-### Message Format
+## ファイル構成
 
-```json
-{
-  "MessageKey": {
-    "description": "Description of what this message is used for",
-    "message": "Translated text here",
-    "placeholders": {
-      "placeholder_name": {
-        "content": "$1"
-      }
-    }
-  }
-}
-```
+| パス | 役割 |
+| --- | --- |
+| `index.html` | メイン HTML |
+| `sw.js` | Service Worker（オフラインキャッシュ） |
+| `mwc.js` | Material Web 関連ファイル |
+| `styles/tokens.css`, `styles/app.css` | デザイントークン定義・アプリ全体のスタイル |
+| `src/main.js` | アプリのエントリーポイント |
+| `src/core/math.js` | `mathjs`（`BigNumber`）初期化・数値整形 |
+| `src/core/storage.js` | `localStorage` 読み書き・キー定義 |
+| `src/core/currency.js` | Frankfurter v2 レート取得・キャッシュ |
+| `src/core/offline.js` | オフライン利用の制御 |
+| `src/core/i18n.js` | 多言語解決・翻訳取得 |
+| `src/core/i18n/` | 言語別ファイル（`en.js`, `ja.js`, `ko.js`, `zh-CN.js`, `zh-TW.js`） |
+| `src/modes/standard.js` | 標準電卓ロジック |
+| `src/modes/converter.js` | 13 カテゴリの単位・通貨換算ロジック |
+| `src/modes/settings.js` | 設定画面（テーマ・言語・オフライン） |
+| `src/ui/history-panel.js` | 履歴・メモリパネル UI |
+| `.docs/material/` | 関連資料 |
 
-## Development
+## ライセンス
 
-### Modifying the Calculator
-
-The main calculator logic is contained in `foam.js`. To make changes:
-
-1. Edit `foam.js` with your preferred code editor
-2. Reload the extension at `chrome://extensions/`
-3. Test your changes
-
-### Updating Translations
-
-When adding new UI elements:
-
-1. Add the new message key to `_locales/en/messages.json` (the source language)
-2. Add corresponding entries to all other locale files
-3. Reference the message in your code using `chrome.i18n.getMessage('MessageKey')`
-
-## Troubleshooting
-
-### Calculator doesn't launch
-- Make sure the extension is enabled in `chrome://extensions/`
-- Try reloading the extension
-- Check the browser console for errors
-
-### Display issues
-- Try resizing the calculator window
-- Clear browser cache and reload the extension
-
-### Localization not working
-- Ensure your Chrome browser language matches one of the supported locales
-- Check that the `_locales` folder structure is correct
-
-## Credits
-
-- **Original Developer**: Google (ChromiumOS team)
-- **Maintainer**: Alex313031
-
-## License
-
-This project is part of the ChromiumOS ecosystem. See the Chromium project license for details.
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit issues and pull requests.
-
----
-
-For more information about Chrome extensions, visit the [Chrome Developer Documentation](https://developer.chrome.com/docs/extensions/).
+現在、リポジトリルートに独立した `LICENSE` ファイルは配置されていません。公開・再利用にあたってライセンスを明示したい場合は、`LICENSE` ファイルの追加を検討してください。
